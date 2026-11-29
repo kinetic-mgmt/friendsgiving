@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Friendsgiving Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Caveat:wght@600&family=Figtree:wght@400;600;700&display=swap">
+<style>
+  /* The kitchen Show 15 is mounted portrait, so vw sizing is the real case and
+     the landscape block at the bottom is the exception, same as the recipe
+     page. Palette is the Friendsgiving invite's, not the board's cyan, because
+     for the day this screen belongs to the party and not to the chores.
+
+     This is not a board. It carries no menu, no countdown and no list: one
+     nice thing at a time, filling the screen, changing every minute, all day.
+     Two slides crossfade so nothing ever blinks. Leaves drift behind the whole
+     time rather than being seeded per card, which is both calmer to look at
+     and cheaper for the Show's browser. Nothing scrolls and nothing makes a
+     sound: the Show in the kitchen is a picture frame. */
+  :root{
+    --bg:#0A0806; --line:#3A2416;
+    --ink:#FFF6E8; --dim:#9A7555;
+    --pumpkin:#E8902F; --amber:#F2B33D; --cran:#C8373C; --leaf:#7B9A3F;
+    --display:"Alfa Slab One",Georgia,serif;
+    --hand:Caveat,Georgia,serif;
+    --body:Figtree,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;
+       font:400 1rem/1.35 var(--body)}
+
+  /* A warm wash behind everything, so a near black screen on a kitchen wall
+     does not read as switched off. */
+  .glow{position:absolute;top:42%;left:50%;width:170vw;height:170vw;
+        margin:-85vw 0 0 -85vw;border-radius:50%;
+        background:radial-gradient(circle,rgba(232,144,47,.20),rgba(10,8,6,0) 60%)}
+
+  .leaves{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
+  .leaf{position:absolute;top:-14vw;border-radius:60% 0 60% 0;opacity:0;
+        animation:fall linear infinite}
+  @keyframes fall{
+    0%{opacity:0;transform:translateY(0) rotate(0deg)}
+    10%{opacity:.8}
+    90%{opacity:.8}
+    100%{opacity:0;transform:translateY(122vh) rotate(540deg)}
+  }
+
+  /* The stage. Two slides stacked; one fades up as the other fades out. */
+  .stage{position:absolute;top:0;left:0;right:0;bottom:0}
+  .slide{position:absolute;top:0;left:0;right:0;bottom:0;
+         display:flex;flex-direction:column;align-items:center;justify-content:center;
+         gap:3.4vw;padding:10vw 8vw 16vw;text-align:center;
+         opacity:0;transition:opacity 1.6s ease}
+  .slide.on{opacity:1}
+  .slide .kicker{font-family:var(--hand);font-size:7.6vw;line-height:1;color:var(--amber)}
+  .slide .line{font-family:var(--display);font-size:14vw;line-height:1.02;color:var(--ink)}
+  .slide .line.long{font-size:10.6vw}
+  .slide .sub{font-size:4.2vw;line-height:1.35;color:var(--dim);max-width:80vw}
+  /* The headline breathes very slowly while it is up, which keeps the screen
+     from looking like a frozen poster from across the room. */
+  .slide.on .line{animation:breathe 60s ease-in-out both}
+  @keyframes breathe{from{transform:scale(1)}to{transform:scale(1.045)}}
+
+  /* The one practical thing left on the screen, kept quiet. */
+  .foot{position:absolute;left:0;right:0;bottom:0;padding:0 7vw 6vw;
+        display:flex;align-items:flex-end;justify-content:space-between;gap:3vw}
+  .clock{font-family:var(--display);font-size:5.6vw;line-height:1;color:var(--dim);
+         font-variant-numeric:tabular-nums}
+  .sign{font-family:var(--hand);font-size:4.6vw;line-height:1.1;color:var(--pumpkin);
+        text-align:right}
+  .rule{position:absolute;left:7vw;right:7vw;bottom:4vw;display:flex;height:.8vw;
+        border-radius:.8vw;overflow:hidden;opacity:.85}
+  .rule i{flex:1}
+  .rule i:nth-child(1){background:var(--cran)}
+  .rule i:nth-child(2){background:var(--pumpkin)}
+  .rule i:nth-child(3){background:var(--amber)}
+  .rule i:nth-child(4){background:var(--leaf)}
+
+  @media (orientation: landscape){
+    .slide{gap:2.6vh;padding:8vh 10vw 14vh}
+    .slide .kicker{font-size:5.6vh}
+    .slide .line{font-size:11.5vh}
+    .slide .line.long{font-size:8.6vh}
+    .slide .sub{font-size:3.2vh;max-width:68vw}
+    .foot{padding:0 6vw 5vh}
+    .clock{font-size:4.4vh}
+    .sign{font-size:3.6vh}
+    .rule{left:6vw;right:6vw;bottom:3vh;height:.6vh;border-radius:.6vh}
+    .leaf{top:-12vh}
+  }
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+<div class="leaves" id="leaves"></div>
+
+<div class="stage">
+  <div class="slide" id="s0"><div class="kicker"></div><div class="line"></div><div class="sub"></div></div>
+  <div class="slide" id="s1"><div class="kicker"></div><div class="line"></div><div class="sub"></div></div>
+</div>
+
+<div class="foot">
+  <div class="clock" id="clock">--:--</div>
+  <div class="sign">the Rogers house</div>
+</div>
+<div class="rule"><i></i><i></i><i></i><i></i></div>
+
+<script>
+(function(){
+  /* One card a minute, all day. Long enough to read twice from across the
+     kitchen, short enough that the screen never feels stuck. */
+  var EVERY_MS = 60 * 1000;
+
+  /* Kicker, headline, one quiet line, and an optional window in minutes past
+     midnight. Any of the three texts can be empty. A card with no window can
+     come up at any hour; a card with one is only in the pool inside it.
+
+     The windows are the whole point of the evening. Everyone has to be out by
+     seven, because Sutton has an early start on Monday, and a screen that
+     starts saying so at half five does the asking without Craig having to be
+     the one to say it. It gets plainer as seven gets closer: make a plate at
+     5:30, one more cider at 6:15, thank you and drive safe at 6:30, goodnight
+     at 6:45. No emoji and no dashes, per the house rule. */
+  var MIN = function(h, m){ return h * 60 + m };
+  var CARDS = [
+    ['Happy',          'Friendsgiving',    'Five households, one very full table.'],
+    ['We are',         'Thankful',         'For every one of you who came today.'],
+    ['',               'Welcome',          'Coats on the bed, drinks in the kitchen.',   0, MIN(17,0)],
+    ['Today',          'The house is full','Which is the whole point of the house.',     0, MIN(18,15)],
+    ['Sutton says',    'More pie',         'She has a point.'],
+    ['So glad',        'You came',         'Stay as long as you like.',                  0, MIN(17,0)],
+    ['From our house', 'To yours',         'Happy Thanksgiving weekend.'],
+    ['Help yourself',  'Seconds',          'There is more of everything in the kitchen.',0, MIN(18,0)],
+    ['Save room for',  'Buckeyes',         'Peanut butter and chocolate, made last night.'],
+    ['Hot cider',      'At the bar',       'Cinnamon stick in, ladle on the left.',      0, MIN(17,30)],
+    ['',               'Thank you',        'For making the time on a holiday weekend.'],
+    ['The best part',  'Is the noise',     '',                                           0, MIN(18,15)],
+    ['Pie is',         'A breakfast food', 'Tomorrow will prove it.'],
+    ['Lakeside',       'In November',      'Cold out there, warm in here.'],
+    ['Here is to',     'Full plates',      'And to people who show up.'],
+    ['Later',          'Leftovers',        'And nobody has to cook.',                    0, MIN(18,0)],
+    ['Happy',          'Thanksgiving',     'From all of us at the lake.'],
+
+    /* The wind down. Nothing here can appear before half five. */
+    ['Take a plate',   'Home with you',    'We insist. Containers are by the sink.',     MIN(17,30), 1439],
+    ['Last call',      'For pie',          'There is still whipped cream.',              MIN(17,30), 1439],
+    ['Early start',    'Tomorrow',         'So we will be turning in before long.',      MIN(17,45), 1439],
+    ['One more',       'Cup of cider',     'And then we turn into pumpkins.',            MIN(18,15), 1439],
+    ['Thank you',      'For coming',       'Get home safe. This was a good one.',        MIN(18,30), 1439],
+    ['',               'Goodnight',        'Go on, take the pie with you.',              MIN(18,45), 1439]
+  ];
+
+  var slides = [document.getElementById('s0'), document.getElementById('s1')];
+  var live = 0;          /* which slide is currently showing */
+  var order = [];        /* shuffled card indexes, refilled when it runs out */
+  var last = -1;         /* so a reshuffle never repeats the card just seen */
+
+  function refill(){
+    var i, j, t;
+    var now = new Date();
+    var mins = now.getHours() * 60 + now.getMinutes();
+    order = [];
+    for(i = 0; i < CARDS.length; i++){
+      var c = CARDS[i];
+      /* No window means any hour. A window is inclusive of its start. */
+      if(c.length < 5 || (mins >= c[3] && mins <= c[4])) order.push(i);
+    }
+    /* Belt and braces: if a clock fault ever emptied the pool, show them all
+       rather than a blank screen on the kitchen wall. */
+    if(!order.length) for(i = 0; i < CARDS.length; i++) order.push(i);
+    for(i = order.length - 1; i > 0; i--){
+      j = Math.floor(Math.random() * (i + 1));
+      t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    /* If the shuffle put the card we just showed at the front, swap it back a
+       place, so the same words never appear twice in a row across the join. */
+    if(order[0] === last && order.length > 1){
+      t = order[0]; order[0] = order[1]; order[1] = t;
+    }
+  }
+
+  function next(){
+    if(!order.length) refill();
+    var idx = order.shift();
+    last = idx;
+    var c = CARDS[idx];
+    var back = slides[1 - live];
+
+    back.children[0].textContent = c[0];
+    back.children[1].textContent = c[1];
+    back.children[2].textContent = c[2];
+    back.children[0].style.display = c[0] ? '' : 'none';
+    back.children[2].style.display = c[2] ? '' : 'none';
+    /* The display face is wide, so a long headline needs the smaller step or
+       it wraps into three lines and stops looking deliberate. */
+    back.children[1].className = c[1].length > 11 ? 'line long' : 'line';
+
+    /* Restarting the slow scale needs the reflow read. Taking the class off
+       and putting it straight back on is coalesced by the browser and the
+       animation simply never plays again. */
+    back.className = 'slide';
+    void back.offsetWidth;
+    back.className = 'slide on';
+    slides[live].className = 'slide';
+    live = 1 - live;
+  }
+
+  function seedLeaves(){
+    var colours = ['#E8902F','#C8373C','#F2B33D','#7B9A3F','#B0662A'];
+    var html = '';
+    for(var i = 0; i < 14; i++){
+      var left = Math.round(Math.random() * 96);
+      var dur  = (11 + Math.random() * 11).toFixed(1);
+      var dly  = (Math.random() * 18).toFixed(1);
+      var size = (2.2 + Math.random() * 2.4).toFixed(1);
+      html += '<span class="leaf" style="left:' + left + 'vw;width:' + size +
+              'vw;height:' + size + 'vw;background:' + colours[i % colours.length] +
+              ';animation-duration:' + dur + 's;animation-delay:' + dly + 's"></span>';
+    }
+    document.getElementById('leaves').innerHTML = html;
+  }
+
+  function tick(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes();
+    var h12 = h % 12; if(h12 === 0) h12 = 12;
+    document.getElementById('clock').textContent =
+      h12 + ':' + (m < 10 ? '0' : '') + m + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+
+  seedLeaves();
+  tick();
+  setInterval(tick, 20 * 1000);
+  next();
+  setInterval(next, EVERY_MS);
+})();
+</script>
+</body>
+</html>
