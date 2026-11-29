@@ -59,6 +59,7 @@
   .slide .kicker{font-family:var(--hand);font-size:7.6vw;line-height:1;color:var(--amber)}
   .slide .line{font-family:var(--display);font-size:14vw;line-height:1.02;color:var(--ink)}
   .slide .line.long{font-size:10.6vw}
+  .slide .line.xlong{font-size:7.8vw}
   .slide .sub{font-size:4.2vw;line-height:1.35;color:var(--dim);max-width:80vw}
   /* The headline breathes very slowly while it is up, which keeps the screen
      from looking like a frozen poster from across the room. */
@@ -85,6 +86,7 @@
     .slide .kicker{font-size:5.6vh}
     .slide .line{font-size:11.5vh}
     .slide .line.long{font-size:8.6vh}
+    .slide .line.xlong{font-size:6.4vh}
     .slide .sub{font-size:3.2vh;max-width:68vw}
     .foot{padding:0 6vw 5vh}
     .clock{font-size:4.4vh}
@@ -150,13 +152,40 @@
     ['Later',          'Leftovers',        'And nobody has to cook.',                    0, MIN(18,0)],
     ['Happy',          'Thanksgiving',     'From all of us at the lake.'],
 
+    /* The funny half. A screen that is only sincere for six hours starts to
+       feel like a greetings card, and nobody reads a greetings card twice. */
+    ['Stretchy pants',  'Were the right call','No notes.'],
+    ['Pace yourself',   'There is pie',       'This is not a drill.'],
+    ['Plot twist',      'The mac is the main','The chicken has made its peace with this.'],
+    ['In this house',   'Pie is a food group','We did the research ourselves.'],
+    ['Calories',        'Do not count today', 'We checked. It is a rule.'],
+    ['Somebody hid',    'The buckeyes',       'It was Sutton. It is always Sutton.'],
+    ['Current status',  'Extremely full',     ''],
+    ['Warning',         'Food coma ahead',    'Pick a soft chair now while you can.'],
+    ['Ohio',            'In late November',   'There is a reason we do this indoors.'],
+    ['These buckeyes',  'Are the candy',      'The other ones play on Saturdays.'],
+    ['House rule',      'Nobody does dishes', 'Sit back down. We mean it.'],
+    ['Thankful for',    'The slow cooker',    'It made the cider while we panicked.'],
+    ['Cider',           'Sixteen mugs',       'That is what a gallon is. Go on.'],
+    ['Officially',      'Too much pie',       'Is not a real thing.'],
+    ['Tryptophan',      'Is a myth',          'You are just happy and full.'],
+    ['Be honest',       'You want more mac',  'The pan is right there.'],
+    ['The kids table',  'Is wherever',        'Sutton has decided to sit.'],
+    ['No politics',     'Just pie',           'Thank you for coming to our talk.'],
+    ['The real tradition','Is the second plate',''],
+    ['Say something nice','About the mac',    'He was up grating cheese at a quarter to eleven.'],
+    ['Four blocks',     'Of cheddar',         'Three grated, one laid on top. No regrets.'],
+    ['A nap',           'Is a group activity','Nobody here will judge you.'],
+
     /* The wind down. Nothing here can appear before half five. */
     ['Take a plate',   'Home with you',    'We insist. Containers are by the sink.',     MIN(17,30), 1439],
     ['Last call',      'For pie',          'There is still whipped cream.',              MIN(17,30), 1439],
     ['Early start',    'Tomorrow',         'So we will be turning in before long.',      MIN(17,45), 1439],
     ['One more',       'Cup of cider',     'And then we turn into pumpkins.',            MIN(18,15), 1439],
     ['Thank you',      'For coming',       'Get home safe. This was a good one.',        MIN(18,30), 1439],
-    ['',               'Goodnight',        'Go on, take the pie with you.',              MIN(18,45), 1439]
+    ['',               'Goodnight',        'Go on, take the pie with you.',              MIN(18,45), 1439],
+    ['The pie',        'Is still there',   'It will not be there tomorrow.',             MIN(17,30), 1439],
+    ['Final boarding call','For buckeyes', '',                                           MIN(18,15), 1439]
   ];
 
   var slides = [document.getElementById('s0'), document.getElementById('s1')];
@@ -202,7 +231,8 @@
     back.children[2].style.display = c[2] ? '' : 'none';
     /* The display face is wide, so a long headline needs the smaller step or
        it wraps into three lines and stops looking deliberate. */
-    back.children[1].className = c[1].length > 11 ? 'line long' : 'line';
+    var n = c[1].length;
+    back.children[1].className = n > 18 ? 'line xlong' : n > 11 ? 'line long' : 'line';
 
     /* Restarting the slow scale needs the reflow read. Taking the class off
        and putting it straight back on is coalesced by the browser and the
