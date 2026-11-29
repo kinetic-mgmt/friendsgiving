@@ -112,9 +112,13 @@
 
 <script>
 (function(){
-  /* One card a minute, all day. Long enough to read twice from across the
-     kitchen, short enough that the screen never feels stuck. */
-  var EVERY_MS = 60 * 1000;
+  /* A new card every two to five minutes, and the gap is drawn fresh each
+     time rather than fixed. A fixed interval reads as a machine ticking; an
+     uneven one reads as a thing that changes when you happen to look up,
+     which is what a screen on a kitchen wall should feel like. */
+  var MIN_MS = 2 * 60 * 1000;
+  var MAX_MS = 5 * 60 * 1000;
+  function gap(){ return MIN_MS + Math.random() * (MAX_MS - MIN_MS) }
 
   /* Kicker, headline, one quiet line, and an optional window in minutes past
      midnight. Any of the three texts can be empty. A card with no window can
@@ -236,8 +240,11 @@
   seedLeaves();
   tick();
   setInterval(tick, 20 * 1000);
+  /* Chained timeouts, not an interval, because each wait is its own length. */
+  (function cycle(){
+    setTimeout(function(){ next(); cycle() }, gap());
+  })();
   next();
-  setInterval(next, EVERY_MS);
 })();
 </script>
 </body>
