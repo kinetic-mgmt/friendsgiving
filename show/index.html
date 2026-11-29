@@ -156,7 +156,7 @@
        feel like a greetings card, and nobody reads a greetings card twice. */
     ['Stretchy pants',  'Were the right call','No notes.'],
     ['Pace yourself',   'There is pie',       'This is not a drill.'],
-    ['Plot twist',      'The mac is the main','The chicken has made its peace with this.'],
+    ['Plot twist',      'The mac wins',       'The chicken has made its peace with this.'],
     ['In this house',   'Pie is a food group','We did the research ourselves.'],
     ['Calories',        'Do not count today', 'We checked. It is a rule.'],
     ['Somebody hid',    'The buckeyes',       'It was Sutton. It is always Sutton.'],
@@ -178,7 +178,7 @@
     ['A nap',           'Is a group activity','Nobody here will judge you.'],
 
     /* The wind down. Nothing here can appear before half five. */
-    ['Take a plate',   'Home with you',    'We insist. Containers are by the sink.',     MIN(17,30), 1439],
+    ['Take a plate',   'To go',            'We insist. Containers are by the sink.',     MIN(17,30), 1439],
     ['Last call',      'For pie',          'There is still whipped cream.',              MIN(17,30), 1439],
     ['Early start',    'Tomorrow',         'So we will be turning in before long.',      MIN(17,45), 1439],
     ['One more',       'Cup of cider',     'And then we turn into pumpkins.',            MIN(18,15), 1439],
@@ -232,7 +232,7 @@
     /* The display face is wide, so a long headline needs the smaller step or
        it wraps into three lines and stops looking deliberate. */
     var n = c[1].length;
-    back.children[1].className = n > 18 ? 'line xlong' : n > 11 ? 'line long' : 'line';
+    back.children[1].className = n > 14 ? 'line xlong' : n > 9 ? 'line long' : 'line';
 
     /* Restarting the slow scale needs the reflow read. Taking the class off
        and putting it straight back on is coalesced by the browser and the
